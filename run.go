@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/Alvesafk/gf/internal/config"
 	"github.com/Alvesafk/gf/internal/errors"
@@ -14,14 +15,12 @@ func run(c *config.Config) error {
 		return err
 	}
 
-	for _, v := range list {
-		fmt.Printf("%-12s\n", v)
-	}
+	printResult(list)
 
 	return nil
 }
 
-func listOnPath(path string) ([]string, error) {
+func listOnPath(path string) ([]os.DirEntry, error) {
 	fileInfo, err := os.Stat(path)
 	if err != nil {
 		return nil, err
@@ -31,15 +30,21 @@ func listOnPath(path string) ([]string, error) {
 		return nil, errors.NotDir
 	}
 
-	entries, err := os.ReadDir(path)
-	if err != nil {
-		return nil, err
-	}
+	return os.ReadDir(path)
+}
 
-	var result []string
+func printResult(entries []os.DirEntry) {
+	var sb strings.Builder
 	for _, e := range entries {
-		result = append(result, e.Name())
+		sb.WriteString(e.Name())
+
+		if e.IsDir() {
+			sb.WriteString("/")
+		}
+
+		sb.WriteString("\n")
 	}
 
-	return result, nil
+	fmt.Println("Files")
+	fmt.Print(sb.String())
 }
